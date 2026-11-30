@@ -721,6 +721,12 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 4000);
 }
 
+/* ---------- campos de celular: só números (e ( ) + - espaço) ---------- */
+document.querySelectorAll('input[type="tel"]').forEach(el => el.addEventListener("input", () => {
+  const clean = el.value.replace(/[^\d()+\-\s]/g, "");
+  if (clean !== el.value) { const pos = el.selectionStart - (el.value.length - clean.length); el.value = clean; try { el.setSelectionRange(pos, pos); } catch {} }
+}));
+
 /* ---------- início ---------- */
 const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)/);
 if (m) guest(m[1]); else admin();
