@@ -88,6 +88,17 @@ button:active,.btn:active{transform:scale(.98)}
 .msg.ok{background:var(--green-soft);color:var(--green)}
 .msg.warn{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink)}
 .hidden{display:none!important}
+.test-banner{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--gold) 22%,transparent) 0 12px,color-mix(in srgb,var(--gold) 12%,transparent) 12px 24px);border:1.5px dashed var(--gold)}
+.report{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.report th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 8px;border-bottom:1.5px solid var(--line)}
+.report td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.report td.arrow{color:var(--muted);width:24px;text-align:center}
+.report td small{display:block;color:var(--muted);font-size:12px}
+.report td b{color:var(--accent)}
+.checks{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:14px}
+.checks li::before{content:"✓ ";color:var(--green);font-weight:700}
+.checks li.bad::before{content:"✗ ";color:var(--err)}
+@media print{body{background:#fff}.no-print,footer,.steps{display:none!important}.card{box-shadow:none;border:0}}
 .linkbox{display:flex;gap:8px;margin-top:10px}
 .linkbox input{font-size:13px}
 .lock{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
@@ -196,13 +207,39 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
       <div class="msg warn">🔒 <strong>Depois da confirmação final, a lista e o sorteio ficam trancados</strong> e não podem mais ser alterados. É nessa hora que sai o link para mandar à família.</div>
       <div class="row" style="margin-top:14px">
         <button id="backEdit" class="ghost">Voltar e corrigir</button>
+        <button id="testBtn" class="ghost">🧪 Fazer um sorteio de teste</button>
         <button id="finalBtn" class="primary">Confirmação final e sorteio</button>
       </div>
       <div id="finalAsk" class="hidden" style="margin-top:14px">
         <p class="small"><strong>Tem certeza?</strong> Depois disso não dá para mudar nada.</p>
         <div class="row2"><button id="finalNo" class="ghost">Ainda não</button><button id="finalYes" class="primary">Sim, sortear</button></div>
       </div>
+      <p class="hint">O teste não tranca nada: sorteia de mentira, mostra o relatório e depois você volta para cá com a lista igualzinha.</p>
       <div id="drawErr" class="msg err hidden" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- TESTE: sorteio de mentira com relatório -->
+  <div id="testDone" class="hidden">
+    <div class="test-banner">🧪 Isto é um TESTE. Não vale como sorteio de verdade e a lista não foi trancada.</div>
+    <div class="card">
+      <h2>Link de teste</h2>
+      <p class="muted small">Abra este link (ou mande para alguém ajudar), toque nos nomes, confirme com os celulares e compare com o relatório abaixo. A tela do link também mostra que é teste.</p>
+      <div class="linkbox"><input id="testLink" readonly aria-label="Link de teste"><button id="testCopy" class="ghost">Copiar</button></div>
+      <a id="testOpen" class="btn primary" style="margin-top:10px" target="_blank" rel="noopener">Abrir o link de teste</a>
+    </div>
+    <div class="card">
+      <h2>Relatório do teste</h2>
+      <p class="muted small" id="testWhen"></p>
+      <table class="report"><thead><tr><th>Quem</th><th></th><th>Tirou</th></tr></thead><tbody id="testTable"></tbody></table>
+      <ul class="checks" id="testChecks"></ul>
+      <div class="row2 no-print" style="margin-top:14px"><button id="testPrint" class="ghost">Imprimir / PDF</button><button id="testCopyRep" class="ghost">Copiar relatório</button></div>
+      <p class="hint">No sorteio de verdade este relatório não existe: ninguém vê a lista completa.</p>
+    </div>
+    <div class="card no-print">
+      <h2>Terminou o teste?</h2>
+      <p class="muted small">Apaga o teste e volta para a conferência. A lista continua igual e o sorteio de verdade será outro, totalmente novo.</p>
+      <button id="testEnd" class="primary">Apagar o teste e voltar</button>
     </div>
   </div>
 
@@ -229,6 +266,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
   <div class="logo" aria-hidden="true">🎁</div>
   <h1 id="gTitle">Amigo Secreto</h1>
   <div id="gMeta" class="meta"></div>
+  <div id="gTest" class="test-banner hidden">🧪 Sorteio de TESTE. Não vale ainda: o de verdade vem depois.</div>
 
   <div id="stepPick" class="card">
     <h2>Quem é você?</h2>
@@ -331,7 +369,7 @@ function drawValid(ppl) {
   return null;
 }
 
-async function buildLink(ev, people) {
+async function buildLink(ev, people, test = false) {
   const n = people.length;
   const order = [...Array(n).keys()]; // embaralha para que a ordem da lista não dê pistas
   for (let i = n - 1; i > 0; i--) { const j = randInt(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
@@ -349,9 +387,13 @@ async function buildLink(ev, people) {
     const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
     out.push(owner ? [ppl[i].name, b64u(blob), owner.name] : [ppl[i].name, b64u(blob)]);
   }
-  target.fill(0); // descarta o resultado da memória
+  // relatório só existe no teste; no sorteio de verdade o resultado é descartado
+  const report = test ? ppl.map((p, i) => ({ name: p.name, dep: p.dep ? byId[p.dep].name : "", got: ppl[target[i]].name })) : null;
+  target.fill(0);
   const data = { v: 2, t: ev.name, d: ev.date || "", val: ev.value || "", s: b64u(salt), p: out };
-  return location.origin + location.pathname + "#s=" + b64u(enc.encode(JSON.stringify(data)));
+  if (test) data.x = 1;
+  const link = location.origin + location.pathname + "#s=" + b64u(enc.encode(JSON.stringify(data)));
+  return test ? { link, report } : link;
 }
 
 /* ---------- armazenamento local do administrador ---------- */
@@ -472,8 +514,9 @@ function admin() {
   /* ----- etapas ----- */
   function stage(s) {
     st.stage = s; save(st);
-    show($("setup"), s === "edit"); show($("review"), s === "review"); show($("done"), s === "final");
-    $("st1").className = s === "edit" ? "on" : "ok"; $("st2").className = s === "review" ? "on" : s === "final" ? "ok" : ""; $("st3").className = s === "final" ? "on" : "";
+    show($("setup"), s === "edit"); show($("review"), s === "review"); show($("done"), s === "final"); show($("testDone"), s === "test");
+    $("st1").className = s === "edit" ? "on" : "ok"; $("st2").className = s === "review" || s === "test" ? "on" : s === "final" ? "ok" : ""; $("st3").className = s === "final" ? "on" : "";
+    if (s === "test") renderTest();
     if (s === "review") renderReview();
     if (s === "final") renderDone();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -511,6 +554,49 @@ function admin() {
     }
     btn.disabled = false; $("finalNo").disabled = false; btn.textContent = "Sim, sortear";
   });
+
+  /* ----- sorteio de teste ----- */
+  $("testBtn").addEventListener("click", async () => {
+    const btn = $("testBtn"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Sorteando o teste…';
+    show($("drawErr"), false);
+    try {
+      const r = await buildLink(st.ev, st.people, true);
+      st.test = { link: r.link, report: r.report, at: new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) };
+      stage("test");
+    } catch (err) {
+      $("drawErr").textContent = err.message === "IMPOSSIVEL"
+        ? "Com essa lista não dá para sortear sem que algum dependente tire o próprio responsável. Volte e adicione mais pessoas."
+        : "Não deu certo neste navegador. Tente pelo Chrome ou Safari atualizado.";
+      show($("drawErr")); console.error(err);
+    }
+    btn.disabled = false; btn.textContent = "🧪 Fazer um sorteio de teste";
+  });
+  function renderTest() {
+    const t = st.test; if (!t) return stage("review");
+    $("testLink").value = t.link; $("testOpen").href = t.link;
+    $("testWhen").textContent = `Sorteio de teste feito em ${t.at} com ${t.report.length} pessoas.`;
+    const rows = [...t.report].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    $("testTable").innerHTML = rows.map(r => `<tr><td>${esc(r.name)}${r.dep ? `<small>dependente de ${esc(r.dep)}</small>` : ""}</td><td class="arrow">→</td><td><b>${esc(r.got)}</b></td></tr>`).join("");
+    const names = t.report.map(r => r.name), gots = t.report.map(r => r.got);
+    const checks = [
+      [t.report.every(r => r.name !== r.got), "Ninguém tirou o próprio nome"],
+      [new Set(gots).size === gots.length && gots.every(g => names.includes(g)), "Cada pessoa foi tirada uma vez só"],
+      [t.report.every(r => !r.dep || r.dep !== r.got), "Nenhum dependente tirou o próprio responsável"],
+    ];
+    $("testChecks").innerHTML = checks.map(([ok, txt]) => `<li class="${ok ? "" : "bad"}">${txt}</li>`).join("");
+  }
+  $("testCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(st.test.link); } catch { $("testLink").select(); document.execCommand("copy"); }
+    $("testCopy").textContent = "Copiado ✓"; setTimeout(() => $("testCopy").textContent = "Copiar", 1800);
+  });
+  $("testCopyRep").addEventListener("click", async () => {
+    const rows = [...st.test.report].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    const txt = `🧪 TESTE · ${st.ev.name} (${st.test.at})\n\n` + rows.map(r => `${r.name}${r.dep ? ` (dependente de ${r.dep})` : ""} → ${r.got}`).join("\n");
+    try { await navigator.clipboard.writeText(txt); $("testCopyRep").textContent = "Copiado ✓"; } catch { $("testCopyRep").textContent = "Não deu para copiar"; }
+    setTimeout(() => $("testCopyRep").textContent = "Copiar relatório", 1800);
+  });
+  $("testPrint").addEventListener("click", () => window.print());
+  $("testEnd").addEventListener("click", () => { delete st.test; stage("review"); });
 
   function renderDone() {
     $("linkOut").value = st.link;
@@ -552,6 +638,7 @@ function guest(raw) {
   } catch { show($("stepPick"), false); show($("badLink")); return; }
 
   document.title = data.t;
+  if (data.x) { show($("gTest")); document.title = "TESTE · " + data.t; }
   $("gTitle").textContent = data.t;
   $("gMeta").innerHTML = [data.d && `📅 ${esc(data.d)}`, data.val && `💰 ${esc(data.val)}`, `👥 ${data.p.length} pessoas`].filter(Boolean).map(x => `<span class="pill">${x}</span>`).join("");
 
