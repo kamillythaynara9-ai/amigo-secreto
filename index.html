@@ -111,6 +111,9 @@ button:active,.btn:active{transform:scale(.98)}
 .chip{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:12px;font-weight:600;text-align:left;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:0}
 .chip small{font-weight:500;font-size:12px;color:var(--muted)}
 .chip:hover{border-color:var(--accent)}
+.chip.used{opacity:.55;cursor:not-allowed;border-style:dashed}
+.chip.used:hover{border-color:var(--line)}
+.chip.used small{color:var(--green)}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pill{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
 .back{margin-bottom:6px}
@@ -282,6 +285,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
       <input id="gPhone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" maxlength="20">
       <button id="openBtn" class="primary" type="submit" style="margin-top:12px">Ver quem eu tirei</button>
     </form>
+    <p class="hint">⚠️ Só dá para ver <strong>uma vez</strong>. Depois de abrir o presente, guarde bem o nome.</p>
     <div id="phoneErr" class="msg err hidden" role="alert"></div>
   </div>
 
@@ -297,7 +301,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
         <p class="muted small">Guarde segredo! 🤫</p>
       </div>
     </div>
-    <button id="hideBtn" class="ghost hidden" style="width:100%;margin-top:8px">Esconder e voltar</button>
+    <button id="hideBtn" class="ghost hidden" style="width:100%;margin-top:8px">Pronto, já guardei o nome</button>
   </div>
 
   <div id="badLink" class="card hidden">
@@ -642,12 +646,23 @@ function guest(raw) {
   $("gTitle").textContent = data.t;
   $("gMeta").innerHTML = [data.d && `📅 ${esc(data.d)}`, data.val && `💰 ${esc(data.val)}`, `👥 ${data.p.length} pessoas`].filter(Boolean).map(x => `<span class="pill">${x}</span>`).join("");
 
-  const sorted = data.p.map((p, i) => ({ name: p[0], owner: p[2] || "", i })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  $("chips").innerHTML = sorted.map(p => `<button class="chip" data-i="${p.i}">${esc(p.name)}${p.owner ? `<small>dependente de ${esc(p.owner)}</small>` : ""}</button>`).join("");
+  // cada resultado só abre uma vez: entradas sem conteúdo (fechadas pela organizadora)
+  // ou já abertas neste aparelho ficam bloqueadas
+  const SEEN = "amigo-visto-" + data.s;
+  const seen = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } })();
+  const markSeen = i => { seen.add(i); try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch {} };
+  const isUsed = i => !data.p[i][1] || seen.has(i);
+  function renderChips() {
+    const sorted = data.p.map((p, i) => ({ name: p[0], owner: p[2] || "", i })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    $("chips").innerHTML = sorted.map(p => isUsed(p.i)
+      ? `<button class="chip used" disabled aria-disabled="true">${esc(p.name)}<small>✓ já viu</small></button>`
+      : `<button class="chip" data-i="${p.i}">${esc(p.name)}${p.owner ? `<small>dependente de ${esc(p.owner)}</small>` : ""}</button>`).join("");
+  }
+  renderChips();
   let me = -1;
 
   $("chips").addEventListener("click", e => {
-    const b = e.target.closest(".chip"); if (!b) return;
+    const b = e.target.closest(".chip"); if (!b || b.disabled || isUsed(+b.dataset.i)) return;
     me = +b.dataset.i;
     const [name, , owner] = data.p[me];
     if (owner) {
@@ -676,7 +691,7 @@ function guest(raw) {
       const blob = unb64u(data.p[me][1]);
       const key = await deriveKey(phone, unb64u(data.s), me, data.v);
       const name = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.slice(0, 12) }, key, blob.slice(12)));
-      reveal(name);
+      markSeen(me); reveal(name);
     } catch {
       const owner = data.p[me][2];
       err.textContent = owner
@@ -701,7 +716,7 @@ function guest(raw) {
   }
   $("hideBtn").addEventListener("click", () => {
     $("who").textContent = ""; $("gPhone").value = ""; me = -1;
-    show($("stepReveal"), false); show($("stepPick")); window.scrollTo({ top: 0 });
+    renderChips(); show($("stepReveal"), false); show($("stepPick")); window.scrollTo({ top: 0 });
   });
 }
 
