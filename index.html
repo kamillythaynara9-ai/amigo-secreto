@@ -651,14 +651,23 @@ function guest(raw) {
   const SEEN = "amigo-visto-" + data.s;
   const seen = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEEN)) || []); } catch { return new Set(); } })();
   const markSeen = i => { seen.add(i); try { localStorage.setItem(SEEN, JSON.stringify([...seen])); } catch {} };
-  const isUsed = i => !data.p[i][1] || seen.has(i);
+  // com o servidor ligado, quem manda é ele (vale em qualquer aparelho e a organizadora pode liberar de novo)
+  let server = null;
+  const isUsed = i => server ? !!server.pessoas[i]?.travado : (!data.p[i][1] || seen.has(i));
+  async function syncServer() {
+    try {
+      const r = await fetch("/api/sorteio?s=" + encodeURIComponent(data.s), { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); if (j.pessoas?.length === data.p.length) server = j; }
+    } catch {}
+    renderChips();
+  }
   function renderChips() {
     const sorted = data.p.map((p, i) => ({ name: p[0], owner: p[2] || "", i })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     $("chips").innerHTML = sorted.map(p => isUsed(p.i)
       ? `<button class="chip used" disabled aria-disabled="true">${esc(p.name)}<small>✓ já viu</small></button>`
       : `<button class="chip" data-i="${p.i}">${esc(p.name)}${p.owner ? `<small>dependente de ${esc(p.owner)}</small>` : ""}</button>`).join("");
   }
-  renderChips();
+  renderChips(); syncServer();
   let me = -1;
 
   $("chips").addEventListener("click", e => {
@@ -688,10 +697,23 @@ function guest(raw) {
     if (digits(phone).length < 8) { err.textContent = "Digite o número completo, com DDD."; show(err); return; }
     show(err, false); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Conferindo…';
     try {
-      const blob = unb64u(data.p[me][1]);
-      const key = await deriveKey(phone, unb64u(data.s), me, data.v);
-      const name = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.slice(0, 12) }, key, blob.slice(12)));
-      markSeen(me); reveal(name);
+      if (server) {
+        const r = await fetch("/api/abrir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: server.id, i: me, celular: digits(phone) }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { markSeen(me); reveal(j.nome); }
+        else if (r.status === 403 || r.status === 429) {
+          err.textContent = r.status === 403
+            ? "Esse amigo secreto já foi visto. Se você esqueceu, peça para quem organizou liberar de novo por 5 minutos."
+            : "Muitas tentativas com o número errado. Fale com quem organizou para liberar de novo.";
+          show(err); server.pessoas[me].travado = true;
+        } else if (r.status === 401) throw 0;
+        else { err.textContent = "Não deu para conferir agora. Espere um pouquinho e tente de novo."; show(err); }
+      } else {
+        const blob = unb64u(data.p[me][1]);
+        const key = await deriveKey(phone, unb64u(data.s), me, data.v);
+        const name = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.slice(0, 12) }, key, blob.slice(12)));
+        markSeen(me); reveal(name);
+      }
     } catch {
       const owner = data.p[me][2];
       err.textContent = owner
@@ -716,7 +738,7 @@ function guest(raw) {
   }
   $("hideBtn").addEventListener("click", () => {
     $("who").textContent = ""; $("gPhone").value = ""; me = -1;
-    renderChips(); show($("stepReveal"), false); show($("stepPick")); window.scrollTo({ top: 0 });
+    renderChips(); syncServer(); show($("stepReveal"), false); show($("stepPick")); window.scrollTo({ top: 0 });
   });
 }
 

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel do Amigo Secreto</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1e8;--bg2:#efe5d6;--card:#fffdf9;--line:#e6dccd;--ink:#2a2420;--muted:#7a6e63;--accent:#b3263a;--accent-ink:#fff;--accent-soft:#f6dfe1;--gold:#c8962e;--green:#2f6b4f;--green-soft:#dcebe2;--err:#b3261e;--err-soft:#fbe3e1;--shadow:0 1px 2px rgba(60,40,20,.06),0 8px 30px rgba(60,40,20,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14181f;--bg2:#1b212a;--card:#1e252f;--line:#2d3643;--ink:#f1ebe2;--muted:#a59d93;--accent:#e2566a;--accent-ink:#1a0d10;--accent-soft:#3a2229;--gold:#e0b65a;--green:#7cc59f;--green-soft:#1f3329;--err:#ff8a80;--err-soft:#3b2220;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:28px 16px 56px}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,8vw,36px);line-height:1.1;margin:8px 0 6px}
+h2{font-size:21px;margin-bottom:4px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-top:18px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--accent);color:var(--accent-ink);width:100%;margin-top:12px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);padding:8px 12px;font-size:14px}
+.ghost:hover{background:var(--bg2)}
+.go{background:var(--green);color:var(--card);padding:8px 12px;font-size:14px}
+.msg{border-radius:14px;padding:12px 14px;font-size:14px;margin-top:12px}
+.err{background:var(--err-soft);color:var(--err)}
+.hidden{display:none!important}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.nm{font-weight:600}
+.nm small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.st{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.st.no{background:var(--bg2);color:var(--muted)}
+.st.yes{background:var(--accent-soft);color:var(--accent)}
+.st.open{background:var(--green-soft);color:var(--green)}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.link-btn{background:none;border:0;padding:4px 0;color:var(--muted);font-weight:600;text-decoration:underline;font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div style="font-size:30px">🎁</div>
+  <h1>Painel do Amigo Secreto</h1>
+  <p class="muted">Só para quem organizou. Aqui você vê quem já viu e libera de novo para quem esqueceu.</p>
+
+  <form id="login" class="card" autocomplete="off">
+    <h2>Senha do painel</h2>
+    <input id="senha" type="password" placeholder="Digite a senha" autocomplete="current-password">
+    <button class="primary" id="entrar">Entrar</button>
+    <div id="loginErr" class="msg err hidden"></div>
+  </form>
+
+  <div id="painel" class="hidden">
+    <div class="card">
+      <h2 id="titulo"></h2>
+      <div class="sum" id="resumo"></div>
+      <p class="muted small" style="margin-top:12px">“Liberar por 5 minutos” deixa a pessoa abrir de novo. Passados os 5 minutos, trava sozinho.</p>
+      <ul class="list" id="lista"></ul>
+      <div id="err" class="msg err hidden"></div>
+    </div>
+    <p style="text-align:center;margin-top:16px"><button class="link-btn" id="sair">Sair do painel neste aparelho</button></p>
+  </div>
+</main>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "amigo-painel-senha";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let senha = ""; try { senha = localStorage.getItem(KEY) || ""; } catch {}
+let dados = null, quando = 0;
+
+async function api(acao, i) {
+  const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "familia", senha, acao, i }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.erro || "erro"), { status: r.status });
+  return j;
+}
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function render() {
+  if (!dados) return;
+  const passou = Math.floor((Date.now() - quando) / 1000);
+  $("titulo").textContent = dados.t;
+  const viram = dados.pessoas.filter(p => p.viu).length;
+  $("resumo").innerHTML = `<span class="pill">✓ ${viram} já viram</span><span class="pill">⏳ ${dados.pessoas.length - viram} faltam</span>`;
+  const ord = [...dados.pessoas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  $("lista").innerHTML = ord.map(p => {
+    const rest = Math.max(0, p.liberado - passou);
+    let st, acts;
+    if (p.erros >= 20) { st = `<span class="st yes">Travado por tentativas</span>`; acts = `<button class="go" data-a="liberar" data-i="${p.i}">Liberar por 5 minutos</button>`; }
+    else if (rest > 0) { st = `<span class="st open">Liberado · ${mmss(rest)}</span>`; acts = `<button class="ghost" data-a="travar" data-i="${p.i}">Travar agora</button>`; }
+    else if (p.viu) { st = `<span class="st yes">🔒 Já viu</span>`; acts = `<button class="go" data-a="liberar" data-i="${p.i}">Liberar por 5 minutos</button><button class="ghost" data-a="zerar" data-i="${p.i}">Marcar que não viu</button>`; }
+    else { st = `<span class="st no">Ainda não viu</span>`; acts = `<button class="ghost" data-a="travar" data-i="${p.i}">Marcar que já viu</button>`; }
+    return `<li class="row"><div class="nm">${esc(p.nome)}${p.resp ? `<small>dependente de ${esc(p.resp)}</small>` : ""}</div>${st}<div class="acts">${acts}</div></li>`;
+  }).join("");
+}
+
+async function carregar(acao = "ver", i) {
+  try {
+    dados = await api(acao, i); quando = Date.now(); show("err", false); render();
+  } catch (e) {
+    if (e.status === 401) return sair("Senha errada.");
+    $("err").textContent = e.status === 503 ? "O banco de dados ainda não está ligado na Vercel." : "Não deu para atualizar agora. Tente de novo.";
+    show("err", true);
+  }
+}
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+function sair(msg) {
+  senha = ""; try { localStorage.removeItem(KEY); } catch {}
+  show("painel", false); show("login", true);
+  if (msg) { $("loginErr").textContent = msg; show("loginErr", true); }
+}
+$("login").addEventListener("submit", async e => {
+  e.preventDefault(); senha = $("senha").value.trim(); if (!senha) return;
+  $("entrar").disabled = true; show("loginErr", false);
+  try { dados = await api("ver"); quando = Date.now(); try { localStorage.setItem(KEY, senha); } catch {} entrar(); }
+  catch (err) { $("loginErr").textContent = err.status === 401 ? "Senha errada." : err.status === 503 ? "O banco de dados ainda não está ligado na Vercel." : "Não deu para entrar agora."; show("loginErr", true); }
+  $("entrar").disabled = false;
+});
+function entrar() { show("login", false); show("painel", true); render(); }
+$("lista").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  b.disabled = true; await carregar(b.dataset.a, +b.dataset.i);
+});
+$("sair").addEventListener("click", () => sair());
+setInterval(render, 1000);
+setInterval(() => { if (senha && !$("painel").classList.contains("hidden")) carregar(); }, 15000);
+if (senha) carregar().then(() => { if (dados) entrar(); });
+})();
+</script>
+</body>
+</html>
