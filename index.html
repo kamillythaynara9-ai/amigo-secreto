@@ -207,14 +207,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
       <div class="msg warn">🔒 <strong>Depois da confirmação final, a lista e o sorteio ficam trancados</strong> e não podem mais ser alterados. É nessa hora que sai o link para mandar à família.</div>
       <div class="row" style="margin-top:14px">
         <button id="backEdit" class="ghost">Voltar e corrigir</button>
-        <button id="testBtn" class="ghost">🧪 Fazer um sorteio de teste</button>
+        <button id="testBtn" class="ghost hidden">🧪 Fazer um sorteio de teste</button>
         <button id="finalBtn" class="primary">Confirmação final e sorteio</button>
       </div>
       <div id="finalAsk" class="hidden" style="margin-top:14px">
         <p class="small"><strong>Tem certeza?</strong> Depois disso não dá para mudar nada.</p>
         <div class="row2"><button id="finalNo" class="ghost">Ainda não</button><button id="finalYes" class="primary">Sim, sortear</button></div>
       </div>
-      <p class="hint">O teste não tranca nada: sorteia de mentira, mostra o relatório e depois você volta para cá com a lista igualzinha.</p>
       <div id="drawErr" class="msg err hidden" role="alert"></div>
     </div>
   </div>
@@ -407,6 +406,7 @@ function admin() {
   // versões antigas não tinham id, dependentes nem etapa
   st.people.forEach(p => { if (!p.id) p.id = newId(); if (p.dep === undefined) p.dep = ""; });
   if (!st.stage) st.stage = st.link ? "final" : "edit";
+  if (st.stage === "test") { delete st.test; st.stage = "review"; } // teste desativado
   save(st);
 
   $("evName").value = st.ev.name; $("evDate").value = st.ev.date; $("evValue").value = st.ev.value;
