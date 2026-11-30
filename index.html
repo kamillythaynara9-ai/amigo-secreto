@@ -44,9 +44,10 @@ p{margin:0 0 12px}
 .small{font-size:14px}
 .logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:var(--card);box-shadow:var(--shadow)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-top:18px}
-label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
-input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+label,.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 input::placeholder{color:var(--muted);opacity:.7}
 .row{display:grid;gap:12px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -59,26 +60,45 @@ button:active,.btn:active{transform:scale(.98)}
 .ghost:hover{background:var(--bg2)}
 .wa{background:#25d366;color:#0b2e17}
 .link-btn{background:none;border:0;padding:6px 0;color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.add{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:520px){.add{grid-template-columns:1.2fr 1fr auto}}
+.form{display:grid;gap:14px;margin-top:6px;padding:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.form.editing{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.form input,.form select{background:var(--card)}
+.form-title{font-weight:700;font-size:15px;margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+.seg button{padding:10px;border-radius:10px;background:transparent;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
 .list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
-.person{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.person{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.person.dep{margin-left:22px;position:relative}
+.person.dep::before{content:"";position:absolute;left:-14px;top:-9px;width:10px;height:calc(50% + 9px);border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
+.person.dep .avatar{background:var(--green-soft);color:var(--green)}
+.person.is-editing{border-color:var(--gold)}
 .avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--accent-soft);color:var(--accent)}
 .person .info{flex:1;min-width:0}
 .person .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .person .ph{font-size:13px;color:var(--muted)}
-.x{flex:none;width:36px;height:36px;padding:0;border-radius:10px;background:transparent;color:var(--muted);font-size:20px}
-.x:hover{background:var(--err-soft);color:var(--err)}
+.icon{flex:none;width:36px;height:36px;padding:0;border-radius:10px;background:transparent;color:var(--muted);font-size:17px}
+.icon:hover{background:var(--bg2);color:var(--ink)}
+.icon.x{font-size:20px}
+.icon.x:hover{background:var(--err-soft);color:var(--err)}
 .count{font-size:14px;color:var(--muted);margin-top:12px}
 .msg{border-radius:14px;padding:12px 14px;font-size:14px;margin-top:12px}
 .msg.err{background:var(--err-soft);color:var(--err)}
 .msg.ok{background:var(--green-soft);color:var(--green)}
+.msg.warn{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink)}
 .hidden{display:none!important}
 .linkbox{display:flex;gap:8px;margin-top:10px}
 .linkbox input{font-size:13px}
 .lock{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+.steps{display:flex;gap:6px;margin:18px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.steps span{flex:1;text-align:center;padding:8px 4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.steps span.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.steps span.ok{color:var(--green)}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
-.chip{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:14px 12px;font-weight:600;text-align:left;justify-content:flex-start}
+.chip{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:12px;font-weight:600;text-align:left;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:0}
+.chip small{font-weight:500;font-size:12px;color:var(--muted)}
 .chip:hover{border-color:var(--accent)}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pill{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
@@ -113,8 +133,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
 <section id="admin" class="hidden">
   <div class="logo" aria-hidden="true">🎁</div>
   <h1>Amigo Secreto da Família</h1>
-  <p class="muted">Cadastre quem vai participar, faça o sorteio e mande o link para a família. Cada pessoa vai ver só quem ela tirou.</p>
+  <p class="muted">Cadastre quem vai participar, confira a lista e faça o sorteio. Cada pessoa vai ver só quem ela tirou.</p>
+  <div class="steps" aria-hidden="true"><span id="st1">1. Lista</span><span id="st2">2. Conferir</span><span id="st3">3. Enviar</span></div>
 
+  <!-- ETAPA 1: montar e corrigir a lista -->
   <div id="setup">
     <div class="card">
       <h2>O amigo secreto</h2>
@@ -130,47 +152,74 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
 
     <div class="card">
       <h2>Quem vai participar</h2>
-      <p class="muted small">O celular é a senha de cada um: para ver quem tirou, a pessoa confirma o próprio número. Assim ninguém descobre o amigo de outro parente só digitando o nome dele.</p>
-      <form id="addForm" class="add" autocomplete="off">
-        <input id="pName" placeholder="Nome (ex.: Tia Rosa)" maxlength="40" aria-label="Nome">
-        <input id="pPhone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" maxlength="20" aria-label="Celular">
-        <button class="primary" type="submit" style="width:auto">Adicionar</button>
+      <p class="muted small">O celular é a senha de cada um. Quem é dependente (uma criança, por exemplo) não precisa de celular: o responsável vê o resultado dele com o próprio número.</p>
+      <form id="addForm" class="form" autocomplete="off">
+        <p id="formTitle" class="form-title">Adicionar pessoa</p>
+        <div><label for="pName">Nome</label><input id="pName" placeholder="Ex.: Tia Rosa" maxlength="40"></div>
+        <div>
+          <span class="lbl" id="depLbl">É dependente de alguém?</span>
+          <div class="seg" role="group" aria-labelledby="depLbl">
+            <button type="button" id="depNo" aria-pressed="true">Não</button>
+            <button type="button" id="depYes" aria-pressed="false">Sim</button>
+          </div>
+        </div>
+        <div id="phoneWrap"><label for="pPhone">Celular</label><input id="pPhone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" maxlength="20"></div>
+        <div id="ownerWrap" class="hidden">
+          <label for="pOwner">De quem?</label>
+          <select id="pOwner"></select>
+          <p class="hint">Essa pessoa vai abrir o resultado do dependente usando o celular dela.</p>
+        </div>
+        <div id="formBtns" class="row">
+          <button class="primary" type="submit" id="saveBtn">Confirmar</button>
+          <button class="ghost hidden" type="button" id="cancelEdit">Cancelar alteração</button>
+        </div>
+        <div id="addErr" class="msg err hidden" role="alert" style="margin-top:0"></div>
       </form>
-      <div id="addErr" class="msg err hidden" role="alert"></div>
       <ul id="list" class="list"></ul>
       <div id="count" class="count"></div>
+      <div id="listErr" class="msg err hidden" role="alert"></div>
     </div>
 
     <div class="card">
-      <h2>Sorteio</h2>
-      <p class="muted small">Ninguém tira o próprio nome e cada pessoa é tirada uma vez só. O resultado sai trancado dentro do link: nem quem faz o sorteio consegue ver a lista completa.</p>
-      <button id="drawBtn" class="primary" disabled>Fazer o sorteio</button>
+      <h2>Terminou a lista?</h2>
+      <p class="muted small">Até aqui você pode mudar tudo quantas vezes quiser. No próximo passo você confere a lista inteira antes da confirmação final.</p>
+      <button id="reviewBtn" class="primary" disabled>Conferir a lista</button>
+    </div>
+  </div>
+
+  <!-- ETAPA 2: conferir e confirmação final -->
+  <div id="review" class="hidden">
+    <div class="card">
+      <h2>Confira tudo com calma</h2>
+      <div id="revMeta" class="summary"></div>
+      <ul id="revList" class="list"></ul>
+      <div class="msg warn">🔒 <strong>Depois da confirmação final, a lista e o sorteio ficam trancados</strong> e não podem mais ser alterados. É nessa hora que sai o link para mandar à família.</div>
+      <div class="row" style="margin-top:14px">
+        <button id="backEdit" class="ghost">Voltar e corrigir</button>
+        <button id="finalBtn" class="primary">Confirmação final e sorteio</button>
+      </div>
+      <div id="finalAsk" class="hidden" style="margin-top:14px">
+        <p class="small"><strong>Tem certeza?</strong> Depois disso não dá para mudar nada.</p>
+        <div class="row2"><button id="finalNo" class="ghost">Ainda não</button><button id="finalYes" class="primary">Sim, sortear</button></div>
+      </div>
       <div id="drawErr" class="msg err hidden" role="alert"></div>
     </div>
   </div>
 
+  <!-- ETAPA 3: enviar -->
   <div id="done" class="hidden">
     <div class="card">
-      <div class="msg ok" style="margin-top:0">✓ Sorteio feito! Agora é só mandar o link.</div>
+      <div class="msg ok" style="margin-top:0">✓ Sorteio feito e lista trancada. Agora é só mandar o link.</div>
       <h2 style="margin-top:16px">Link para a família</h2>
-      <p class="muted small">É o mesmo link para todos. Cada um toca no próprio nome e confirma o celular.</p>
+      <p class="muted small">É o mesmo link para todos. Cada um toca no próprio nome e confirma o celular. Para os dependentes, quem confirma é o responsável.</p>
       <div class="linkbox"><input id="linkOut" readonly aria-label="Link do sorteio"><button id="copyBtn" class="ghost">Copiar</button></div>
       <button id="shareBtn" class="primary hidden" style="margin-top:10px">Compartilhar</button>
-      <div class="lock"><span>🔒</span><span>O resultado não fica guardado em lugar nenhum além do link. Se perder o link, dá para pegar de novo aqui neste aparelho.</span></div>
+      <div class="lock"><span>🔒</span><span>O resultado não fica guardado em lugar nenhum além do link. Se perder o link, ele continua aqui neste aparelho.</span></div>
     </div>
     <div class="card">
       <h2>Mandar no WhatsApp de cada um</h2>
-      <p class="muted small">Abre a conversa com a mensagem e o link prontos. Você só aperta enviar.</p>
+      <p class="muted small">Abre a conversa com a mensagem e o link prontos. Os dependentes recebem pelo responsável.</p>
       <ul id="waList" class="list"></ul>
-    </div>
-    <div class="card">
-      <h2>Refazer o sorteio</h2>
-      <p class="muted small">Faz um sorteio novo com a mesma lista. O link antigo continua funcionando com o resultado antigo, então só mande o novo se ninguém tiver aberto ainda.</p>
-      <div id="redoAsk"><button id="redoBtn" class="ghost" style="width:100%">Editar a lista e sortear de novo</button></div>
-      <div id="redoConfirm" class="hidden">
-        <p class="small"><strong>Tem certeza?</strong> Quem já viu o amigo pelo link antigo vai ter tirado outra pessoa no novo.</p>
-        <div class="row2"><button id="redoNo" class="ghost">Cancelar</button><button id="redoYes" class="primary">Sim, refazer</button></div>
-      </div>
     </div>
   </div>
 </section>
@@ -183,16 +232,16 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
 
   <div id="stepPick" class="card">
     <h2>Quem é você?</h2>
-    <p class="muted small">Toque no seu nome.</p>
+    <p class="muted small">Toque no seu nome. Se for ver o de um dependente, toque no nome dele.</p>
     <div id="chips" class="chips"></div>
   </div>
 
   <div id="stepPhone" class="card hidden">
-    <button id="backPick" class="link-btn back">← Não sou eu</button>
-    <h2>Oi, <span id="meName"></span>!</h2>
-    <p class="muted small">Para ter certeza de que é você, digite o número do seu celular.</p>
+    <button id="backPick" class="link-btn back">← Voltar</button>
+    <h2 id="phoneTitle"></h2>
+    <p class="muted small" id="phoneText"></p>
     <form id="phoneForm" autocomplete="off">
-      <label for="gPhone">Seu celular</label>
+      <label for="gPhone" id="phoneLbl">Seu celular</label>
       <input id="gPhone" type="tel" inputmode="tel" placeholder="(11) 98765-4321" maxlength="20">
       <button id="openBtn" class="primary" type="submit" style="margin-top:12px">Ver quem eu tirei</button>
     </form>
@@ -206,12 +255,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
         <span class="lid"></span><span class="box"></span><span class="rib-v"></span><span class="bow">🎀</span>
       </button>
       <div id="result" class="result" aria-live="polite">
-        <p class="muted" style="margin:0">Você tirou</p>
+        <p class="muted" style="margin:0" id="whoLbl">Você tirou</p>
         <div id="who" class="who"></div>
         <p class="muted small">Guarde segredo! 🤫</p>
       </div>
     </div>
-    <button id="hideBtn" class="ghost hidden" style="width:100%;margin-top:8px">Esconder e sair</button>
+    <button id="hideBtn" class="ghost hidden" style="width:100%;margin-top:8px">Esconder e voltar</button>
   </div>
 
   <div id="badLink" class="card hidden">
@@ -243,8 +292,9 @@ const fmtPhone = s => {
   return s;
 };
 const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+const first = n => n.trim().split(/\s+/)[0];
 const initials = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const b64u = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
 const unb64u = str => { str = str.replace(/-/g,"+").replace(/_/g,"/"); while (str.length % 4) str += "="; const s = atob(str); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 const show = (el, on = true) => el.classList.toggle("hidden", !on);
@@ -253,10 +303,12 @@ const randInt = n => { // inteiro aleatório 0..n-1 sem viés
   do crypto.getRandomValues(a); while (a[0] >= max);
   return a[0] % n;
 };
+const newId = () => b64u(crypto.getRandomValues(new Uint8Array(6)));
 
-async function deriveKey(phone, salt, idx) {
+async function deriveKey(phone, salt, idx, v = 2) {
   const base = await crypto.subtle.importKey("raw", enc.encode(phoneKey(phone)), "PBKDF2", false, ["deriveKey"]);
-  const s = new Uint8Array(salt.length + 1); s.set(salt); s[salt.length] = idx;
+  const extra = v === 1 ? [idx & 255] : [idx & 255, idx >> 8]; // v1 = links da primeira versão
+  const s = new Uint8Array(salt.length + extra.length); s.set(salt); s.set(extra, salt.length);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt: s, iterations: ITER, hash: "SHA-256" }, base,
     { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
@@ -269,27 +321,37 @@ function drawCycle(n) {
   for (let i = n - 1; i > 0; i--) { const j = randInt(i); [p[i], p[j]] = [p[j], p[i]]; }
   return p; // p[i] = quem i tirou
 }
+// Regra extra: o dependente não tira o próprio responsável
+// (senão o responsável, que abre o resultado dele, descobriria quem o tirou).
+function drawValid(ppl) {
+  for (let tries = 0; tries < 20000; tries++) {
+    const t = drawCycle(ppl.length);
+    if (ppl.every((p, i) => !p.dep || ppl[t[i]].id !== p.dep)) return t;
+  }
+  return null;
+}
 
 async function buildLink(ev, people) {
   const n = people.length;
-  // embaralha a ordem para que a ordem da lista não dê pistas
-  const order = [...Array(n).keys()];
+  const order = [...Array(n).keys()]; // embaralha para que a ordem da lista não dê pistas
   for (let i = n - 1; i > 0; i--) { const j = randInt(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
   const ppl = order.map(i => people[i]);
-  const target = drawCycle(n);
+  const target = drawValid(ppl);
+  if (!target) throw new Error("IMPOSSIVEL");
+  const byId = Object.fromEntries(people.map(p => [p.id, p]));
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const out = [];
   for (let i = 0; i < n; i++) {
-    const key = await deriveKey(ppl[i].phone, salt, i);
+    const owner = ppl[i].dep ? byId[ppl[i].dep] : null;
+    const key = await deriveKey(owner ? owner.phone : ppl[i].phone, salt, i);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(ppl[target[i]].name)));
     const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
-    out.push([ppl[i].name, b64u(blob)]);
+    out.push(owner ? [ppl[i].name, b64u(blob), owner.name] : [ppl[i].name, b64u(blob)]);
   }
   target.fill(0); // descarta o resultado da memória
-  const data = { v: 1, t: ev.name, d: ev.date || "", val: ev.value || "", s: b64u(salt), p: out };
-  const url = location.origin + location.pathname + "#s=" + b64u(enc.encode(JSON.stringify(data)));
-  return url;
+  const data = { v: 2, t: ev.name, d: ev.date || "", val: ev.value || "", s: b64u(salt), p: out };
+  return location.origin + location.pathname + "#s=" + b64u(enc.encode(JSON.stringify(data)));
 }
 
 /* ---------- armazenamento local do administrador ---------- */
@@ -300,84 +362,184 @@ const save = st => { try { localStorage.setItem(STORE, JSON.stringify(st)); } ca
 function admin() {
   show($("admin"));
   const st = load() || { ev: { name: "", date: "", value: "" }, people: [], link: "" };
+  // versões antigas não tinham id, dependentes nem etapa
+  st.people.forEach(p => { if (!p.id) p.id = newId(); if (p.dep === undefined) p.dep = ""; });
+  if (!st.stage) st.stage = st.link ? "final" : "edit";
+  save(st);
+
   $("evName").value = st.ev.name; $("evDate").value = st.ev.date; $("evValue").value = st.ev.value;
   ["evName", "evDate", "evValue"].forEach(id => $(id).addEventListener("input", () => {
     st.ev = { name: $("evName").value.trim(), date: $("evDate").value.trim(), value: $("evValue").value.trim() }; save(st);
   }));
 
-  const addErr = $("addErr");
-  function render() {
-    $("list").innerHTML = st.people.map((p, i) => `
-      <li class="person"><span class="avatar">${esc(initials(p.name))}</span>
-        <span class="info"><div class="nm">${esc(p.name)}</div><div class="ph">${esc(fmtPhone(p.phone))}</div></span>
-        <button class="x" data-i="${i}" aria-label="Tirar ${esc(p.name)}">×</button></li>`).join("");
-    const n = st.people.length;
-    $("count").textContent = n ? `${n} ${n === 1 ? "pessoa" : "pessoas"}${n < 3 ? " · precisa de pelo menos 3" : ""}` : "Ninguém ainda. Comece por você!";
-    $("drawBtn").disabled = n < 3;
+  const byId = id => st.people.find(p => p.id === id);
+  const owners = () => st.people.filter(p => !p.dep);
+  const depsOf = id => st.people.filter(p => p.dep === id);
+  // lista em ordem: cada responsável seguido dos seus dependentes
+  const grouped = () => owners().flatMap(o => [o, ...depsOf(o.id)]);
+
+  /* ----- formulário (adicionar e alterar) ----- */
+  let isDep = false, editing = null;
+  function setDep(v) {
+    isDep = v;
+    $("depNo").setAttribute("aria-pressed", String(!v)); $("depYes").setAttribute("aria-pressed", String(v));
+    show($("phoneWrap"), !v); show($("ownerWrap"), v);
+    if (v) fillOwners();
   }
-  $("list").addEventListener("click", e => {
-    const b = e.target.closest(".x"); if (!b) return;
-    st.people.splice(+b.dataset.i, 1); save(st); render();
-  });
+  function fillOwners() {
+    const sel = $("pOwner"), cur = sel.value;
+    const opts = owners().filter(o => !editing || o.id !== editing);
+    sel.innerHTML = opts.length
+      ? '<option value="">Escolha a pessoa</option>' + opts.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join("")
+      : '<option value="">Cadastre primeiro o responsável</option>';
+    if (opts.some(o => o.id === cur)) sel.value = cur;
+  }
+  $("depNo").addEventListener("click", () => setDep(false));
+  $("depYes").addEventListener("click", () => setDep(true));
   $("pPhone").addEventListener("blur", e => { e.target.value = fmtPhone(e.target.value); });
+
+  function resetForm() {
+    editing = null;
+    $("pName").value = ""; $("pPhone").value = ""; $("pOwner").value = "";
+    $("formTitle").textContent = "Adicionar pessoa"; $("saveBtn").textContent = "Confirmar";
+    $("addForm").classList.remove("editing"); show($("cancelEdit"), false); show($("addErr"), false);
+    setDep(false); render();
+  }
+  function startEdit(id) {
+    const p = byId(id); if (!p) return;
+    editing = id;
+    $("pName").value = p.name; $("pPhone").value = p.phone ? fmtPhone(p.phone) : "";
+    setDep(!!p.dep); if (p.dep) $("pOwner").value = p.dep;
+    $("formTitle").textContent = `Alterar ${p.name}`; $("saveBtn").textContent = "Salvar alteração";
+    $("addForm").classList.add("editing"); show($("cancelEdit")); show($("addErr"), false); show($("listErr"), false);
+    render();
+    $("addForm").scrollIntoView({ behavior: "smooth", block: "center" }); $("pName").focus({ preventScroll: true });
+  }
+  $("cancelEdit").addEventListener("click", resetForm);
+
   $("addForm").addEventListener("submit", e => {
     e.preventDefault();
-    const name = $("pName").value.trim().replace(/\s+/g, " "), phone = $("pPhone").value.trim();
-    const err = m => { addErr.textContent = m; show(addErr); };
+    const name = $("pName").value.trim().replace(/\s+/g, " "), phone = $("pPhone").value.trim(), owner = $("pOwner").value;
+    const err = m => { $("addErr").textContent = m; show($("addErr")); };
+    const others = st.people.filter(p => p.id !== editing);
     if (!name) return err("Escreva o nome.");
-    if (st.people.some(p => norm(p.name) === norm(name))) return err(`Já tem alguém chamado ${name}. Coloque um sobrenome ou apelido para diferenciar.`);
-    const d = digits(phone);
-    if (d.length < 10 || d.length > 13) return err("Coloque o celular com DDD, por exemplo (11) 98765-4321.");
-    if (st.people.some(p => phoneKey(p.phone) === phoneKey(phone))) return err("Esse celular já está na lista. Cada pessoa precisa de um número diferente.");
-    show(addErr, false);
-    st.people.push({ name, phone: d }); save(st); render();
-    $("pName").value = ""; $("pPhone").value = ""; $("pName").focus();
+    if (others.some(p => norm(p.name) === norm(name))) return err(`Já tem alguém chamado ${name}. Coloque um sobrenome ou apelido para diferenciar.`);
+    let rec;
+    if (isDep) {
+      if (!owner) return err("Escolha de quem essa pessoa é dependente.");
+      rec = { name, phone: "", dep: owner };
+    } else {
+      const d = digits(phone);
+      if (d.length < 10 || d.length > 13) return err("Coloque o celular com DDD, por exemplo (11) 98765-4321.");
+      if (others.some(p => p.phone && phoneKey(p.phone) === phoneKey(d))) return err("Esse celular já está na lista. Cada responsável precisa de um número diferente.");
+      rec = { name, phone: d, dep: "" };
+    }
+    if (editing) {
+      const p = byId(editing);
+      if (rec.dep && depsOf(p.id).length) return err(`${p.name} é responsável por ${depsOf(p.id).map(x => x.name).join(", ")}. Mude esses dependentes antes de transformar em dependente.`);
+      Object.assign(p, rec);
+    } else st.people.push({ id: newId(), ...rec });
+    save(st); resetForm(); $("pName").focus();
   });
 
-  $("drawBtn").addEventListener("click", async () => {
+  /* ----- lista ----- */
+  function render() {
+    $("list").innerHTML = grouped().map(p => {
+      const o = p.dep ? byId(p.dep) : null;
+      return `<li class="person${p.dep ? " dep" : ""}${editing === p.id ? " is-editing" : ""}"><span class="avatar">${esc(initials(p.name))}</span>
+        <span class="info"><div class="nm">${esc(p.name)}</div><div class="ph">${o ? "Dependente de " + esc(o.name) : esc(fmtPhone(p.phone))}</div></span>
+        <button class="icon" data-edit="${p.id}" aria-label="Alterar ${esc(p.name)}" title="Alterar">✎</button>
+        <button class="icon x" data-del="${p.id}" aria-label="Tirar ${esc(p.name)}" title="Tirar da lista">×</button></li>`;
+    }).join("");
+    const n = st.people.length, nd = st.people.filter(p => p.dep).length;
+    $("count").textContent = n ? `${n} ${n === 1 ? "pessoa" : "pessoas"}${nd ? ` (${nd} ${nd === 1 ? "dependente" : "dependentes"})` : ""}${n < 3 ? " · precisa de pelo menos 3" : ""}` : "Ninguém ainda. Comece por você!";
+    $("reviewBtn").disabled = n < 3;
+    if (isDep) fillOwners();
+  }
+  $("list").addEventListener("click", e => {
+    const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+    show($("listErr"), false);
+    if (ed) return startEdit(ed.dataset.edit);
+    if (del) {
+      const p = byId(del.dataset.del), deps = depsOf(p.id);
+      if (deps.length) { $("listErr").textContent = `${p.name} é responsável por ${deps.map(x => x.name).join(", ")}. Tire ou mude esses dependentes primeiro.`; show($("listErr")); return; }
+      st.people = st.people.filter(x => x.id !== p.id);
+      if (editing === p.id) resetForm(); else { save(st); render(); }
+      save(st);
+    }
+  });
+
+  /* ----- etapas ----- */
+  function stage(s) {
+    st.stage = s; save(st);
+    show($("setup"), s === "edit"); show($("review"), s === "review"); show($("done"), s === "final");
+    $("st1").className = s === "edit" ? "on" : "ok"; $("st2").className = s === "review" ? "on" : s === "final" ? "ok" : ""; $("st3").className = s === "final" ? "on" : "";
+    if (s === "review") renderReview();
+    if (s === "final") renderDone();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("reviewBtn").addEventListener("click", () => {
     if (!$("evName").value.trim()) { $("evName").value = "Amigo Secreto da Família"; st.ev.name = $("evName").value; }
-    const btn = $("drawBtn"); btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Sorteando e trancando…';
+    if (editing) resetForm();
+    stage("review");
+  });
+  function renderReview() {
+    const ev = st.ev;
+    $("revMeta").innerHTML = [`🎁 ${esc(ev.name)}`, ev.date && `📅 ${esc(ev.date)}`, ev.value && `💰 ${esc(ev.value)}`, `👥 ${st.people.length} pessoas`].filter(Boolean).map(x => `<span class="pill">${x}</span>`).join("");
+    $("revList").innerHTML = grouped().map(p => {
+      const o = p.dep ? byId(p.dep) : null;
+      return `<li class="person${p.dep ? " dep" : ""}"><span class="avatar">${esc(initials(p.name))}</span>
+        <span class="info"><div class="nm">${esc(p.name)}</div><div class="ph">${o ? "Dependente de " + esc(o.name) : esc(fmtPhone(p.phone))}</div></span></li>`;
+    }).join("");
+    show($("finalAsk"), false); show($("finalBtn")); show($("backEdit")); show($("drawErr"), false);
+  }
+  $("backEdit").addEventListener("click", () => stage("edit"));
+  $("finalBtn").addEventListener("click", () => { show($("finalAsk")); show($("finalBtn"), false); });
+  $("finalNo").addEventListener("click", () => { show($("finalAsk"), false); show($("finalBtn")); });
+  $("finalYes").addEventListener("click", async () => {
+    const btn = $("finalYes"); btn.disabled = true; $("finalNo").disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Sorteando…';
     show($("drawErr"), false);
     try {
-      st.link = await buildLink(st.ev, st.people); save(st); showDone();
+      st.link = await buildLink(st.ev, st.people);
+      stage("final");
     } catch (err) {
-      $("drawErr").textContent = "Não deu certo neste navegador. Tente pelo Chrome ou Safari atualizado.";
+      $("drawErr").textContent = err.message === "IMPOSSIVEL"
+        ? "Com essa lista não dá para sortear sem que algum dependente tire o próprio responsável. Volte e adicione mais pessoas."
+        : "Não deu certo neste navegador. Tente pelo Chrome ou Safari atualizado.";
       show($("drawErr")); console.error(err);
     }
-    btn.disabled = false; btn.textContent = "Fazer o sorteio";
+    btn.disabled = false; $("finalNo").disabled = false; btn.textContent = "Sim, sortear";
   });
 
-  function showDone() {
-    show($("setup"), false); show($("done"));
+  function renderDone() {
     $("linkOut").value = st.link;
     const title = st.ev.name || "Amigo Secreto da Família";
-    const msg = n => `Oi, ${n}! 🎁 O sorteio do ${title} já foi feito.\n\nAbra o link, toque no seu nome e confirme com o número do seu celular para ver quem você tirou:\n${st.link}`;
-    $("waList").innerHTML = st.people.map(p => {
+    const msg = p => {
+      const deps = depsOf(p.id).map(d => first(d.name));
+      const list = deps.length > 1 ? deps.slice(0, -1).join(", ") + " e " + deps[deps.length - 1] : deps[0];
+      const extra = deps.length ? `\n\nVocê também abre o de ${list}: é só tocar no nome e usar o seu celular.` : "";
+      return `Oi, ${first(p.name)}! 🎁 O sorteio do ${title} já foi feito.\n\nAbra o link, toque no seu nome e confirme com o número do seu celular para ver quem você tirou:\n${st.link}${extra}`;
+    };
+    $("waList").innerHTML = owners().map(p => {
       let d = digits(p.phone); if (!(d.length > 11 && d.startsWith("55"))) d = "55" + d;
+      const deps = depsOf(p.id);
       return `<li class="person"><span class="avatar">${esc(initials(p.name))}</span>
-        <span class="info"><div class="nm">${esc(p.name)}</div><div class="ph">${esc(fmtPhone(p.phone))}</div></span>
-        <a class="btn wa" style="padding:9px 14px" target="_blank" rel="noopener" href="https://wa.me/${d}?text=${encodeURIComponent(msg(p.name.split(" ")[0]))}">Enviar</a></li>`;
+        <span class="info"><div class="nm">${esc(p.name)}</div><div class="ph">${deps.length ? "e " + esc(deps.map(x => x.name).join(", ")) : esc(fmtPhone(p.phone))}</div></span>
+        <a class="btn wa" style="padding:9px 14px" target="_blank" rel="noopener" href="https://wa.me/${d}?text=${encodeURIComponent(msg(p))}">Enviar</a></li>`;
     }).join("");
     if (navigator.share) {
       show($("shareBtn"));
       $("shareBtn").onclick = () => navigator.share({ title, text: `🎁 ${title}: toque no seu nome e confirme com seu celular para ver quem você tirou.`, url: st.link }).catch(() => {});
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("copyBtn").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(st.link); } catch { $("linkOut").select(); document.execCommand("copy"); }
     $("copyBtn").textContent = "Copiado ✓"; setTimeout(() => $("copyBtn").textContent = "Copiar", 1800);
   });
-  $("redoBtn").addEventListener("click", () => { show($("redoAsk"), false); show($("redoConfirm")); });
-  $("redoNo").addEventListener("click", () => { show($("redoAsk")); show($("redoConfirm"), false); });
-  $("redoYes").addEventListener("click", () => {
-    st.link = ""; save(st); show($("redoAsk")); show($("redoConfirm"), false);
-    show($("done"), false); show($("setup")); render();
-  });
 
   render();
-  if (st.link) showDone();
+  stage(st.stage);
 }
 
 /* ============ TELA DO PARTICIPANTE ============ */
@@ -386,20 +548,32 @@ function guest(raw) {
   let data;
   try {
     data = JSON.parse(dec.decode(unb64u(raw)));
-    if (data.v !== 1 || !Array.isArray(data.p) || !data.p.length) throw 0;
+    if (![1, 2].includes(data.v) || !Array.isArray(data.p) || !data.p.length) throw 0;
   } catch { show($("stepPick"), false); show($("badLink")); return; }
 
   document.title = data.t;
   $("gTitle").textContent = data.t;
-  $("gMeta").innerHTML = [data.d && `📅 ${esc(data.d)}`, data.val && `🎁 ${esc(data.val)}`, `👥 ${data.p.length} pessoas`].filter(Boolean).map(x => `<span class="pill">${x}</span>`).join("");
+  $("gMeta").innerHTML = [data.d && `📅 ${esc(data.d)}`, data.val && `💰 ${esc(data.val)}`, `👥 ${data.p.length} pessoas`].filter(Boolean).map(x => `<span class="pill">${x}</span>`).join("");
 
-  const sorted = data.p.map((p, i) => ({ name: p[0], i })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  $("chips").innerHTML = sorted.map(p => `<button class="chip" data-i="${p.i}">${esc(p.name)}</button>`).join("");
+  const sorted = data.p.map((p, i) => ({ name: p[0], owner: p[2] || "", i })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  $("chips").innerHTML = sorted.map(p => `<button class="chip" data-i="${p.i}">${esc(p.name)}${p.owner ? `<small>dependente de ${esc(p.owner)}</small>` : ""}</button>`).join("");
   let me = -1;
 
   $("chips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
-    me = +b.dataset.i; $("meName").textContent = data.p[me][0].split(" ")[0];
+    me = +b.dataset.i;
+    const [name, , owner] = data.p[me];
+    if (owner) {
+      $("phoneTitle").textContent = `Amigo secreto de ${first(name)}`;
+      $("phoneText").textContent = `${first(name)} é dependente de ${owner}. Para ver quem ${first(name)} tirou, digite o celular de ${owner}.`;
+      $("phoneLbl").textContent = `Celular de ${owner}`;
+      $("openBtn").textContent = `Ver quem ${first(name)} tirou`;
+    } else {
+      $("phoneTitle").textContent = `Oi, ${first(name)}!`;
+      $("phoneText").textContent = "Para ter certeza de que é você, digite o número do seu celular.";
+      $("phoneLbl").textContent = "Seu celular";
+      $("openBtn").textContent = "Ver quem eu tirei";
+    }
     $("gPhone").value = ""; show($("phoneErr"), false);
     show($("stepPick"), false); show($("stepPhone")); $("gPhone").focus();
   });
@@ -408,23 +582,28 @@ function guest(raw) {
 
   $("phoneForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const phone = $("gPhone").value, err = $("phoneErr"), btn = $("openBtn");
+    const phone = $("gPhone").value, err = $("phoneErr"), btn = $("openBtn"), label = btn.textContent;
     if (digits(phone).length < 8) { err.textContent = "Digite o número completo, com DDD."; show(err); return; }
     show(err, false); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Conferindo…';
     try {
       const blob = unb64u(data.p[me][1]);
-      const key = await deriveKey(phone, unb64u(data.s), me);
+      const key = await deriveKey(phone, unb64u(data.s), me, data.v);
       const name = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: blob.slice(0, 12) }, key, blob.slice(12)));
       reveal(name);
     } catch {
-      err.textContent = `Esse número não confere com o cadastrado para ${data.p[me][0]}. Confira e tente de novo, ou fale com quem organizou.`;
+      const owner = data.p[me][2];
+      err.textContent = owner
+        ? `Esse número não confere com o de ${owner}. Confira e tente de novo, ou fale com quem organizou.`
+        : `Esse número não confere com o cadastrado para ${data.p[me][0]}. Confira e tente de novo, ou fale com quem organizou.`;
       show(err);
     }
-    btn.disabled = false; btn.textContent = "Ver quem eu tirei";
+    btn.disabled = false; btn.textContent = label;
   });
 
   function reveal(name) {
     show($("stepPhone"), false); show($("stepReveal"));
+    const [myName, , owner] = data.p[me];
+    $("whoLbl").textContent = owner ? `${first(myName)} tirou` : "Você tirou";
     $("who").textContent = name;
     const gift = $("gift"), res = $("result");
     gift.classList.remove("open"); res.classList.remove("show"); show($("tapHint")); show($("hideBtn"), false);
